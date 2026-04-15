@@ -3,13 +3,14 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Visor WMS - DERA y Callejero de Andalucía</title>
+    <title>Visor de Prueba - OSM</title>
     
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
     
     <style>
         body { margin: 0; padding: 0; }
-        #map { width: 100vw; height: 100vh; } /* Ocupa toda la pantalla */
+        /* El fondo gris ayudará a ver si el mapa carga o no */
+        #map { width: 100vw; height: 100vh; background-color: #e5e5e5; }
     </style>
 </head>
 <body>
@@ -19,49 +20,14 @@
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
     
     <script>
-        // Inicialización del mapa: Centrado en coordenadas de Andalucía con zoom nivel 8
+        // 1. Inicialización básica en las coordenadas de Andalucía
         const map = L.map('map').setView([37.4, -4.5], 8);
 
-        // Servicio WMS: Capa base topográfica/relieve del DERA
-        const deraRelieve = L.tileLayer.wms('https://www.ideandalucia.es/services/DERA_g1_relieve/wms?', {
-            layers: 'Relieve', 
-            format: 'image/png',
-            transparent: true,
-            attribution: '© Instituto de Estadística y Cartografía de Andalucía'
-        });
-
-        // Servicio WMS: Base Cartográfica del CDAU
-        const cdauBase = L.tileLayer.wms('https://www.callejerodeandalucia.es/servicios/base/wms?', {
-            layers: 'base_cartografica', 
-            format: 'image/png',
-            transparent: false,
-            attribution: '© CDAU - Junta de Andalucía'
-        });
-
-        // Servicio WMS: Callejero Digital de Andalucía Unificado (Ejes viales y portales)
-        const callejero = L.tileLayer.wms('https://www.callejerodeandalucia.es/servicios/cdau/wms?', {
-            layers: 'ejes,portales', 
-            format: 'image/png',
-            transparent: true,
-            attribution: '© CDAU - Junta de Andalucía'
-        });
-
-        // Carga de las capas por defecto al inicializar
-        deraRelieve.addTo(map);
-        callejero.addTo(map);
-
-        // Configuración del control de capas en la interfaz (esquina superior derecha)
-        const baseMaps = {
-            "DERA - Relieve": deraRelieve,
-            "CDAU - Base Cartográfica": cdauBase
-        };
-
-        const overlayMaps = {
-            "CDAU - Callejero (Vías)": callejero
-        };
-
-        // Añadir el selector de capas al mapa
-        L.control.layers(baseMaps, overlayMaps).addTo(map);
+        // 2. Carga de teselas XYZ estándar (OpenStreetMap) en lugar de WMS
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            maxZoom: 19,
+            attribution: '© OpenStreetMap contributors'
+        }).addTo(map);
     </script>
 </body>
 </html>
