@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Visor WMS - DERA y Callejero de Andalucía</title>
+    
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    
+    <style>
+        body { margin: 0; padding: 0; }
+        #map { width: 100vw; height: 100vh; } /* Ocupa toda la pantalla */
+    </style>
+</head>
+<body>
+    
+    <div id="map"></div>
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    
+    <script>
+        // Inicialización del mapa: Centrado en coordenadas de Andalucía con zoom nivel 8
+        const map = L.map('map').setView([37.4, -4.5], 8);
+
+        // Servicio WMS: Capa base topográfica/relieve del DERA
+        const deraRelieve = L.tileLayer.wms('https://www.ideandalucia.es/services/DERA_g1_relieve/wms?', {
+            layers: 'Relieve', 
+            format: 'image/png',
+            transparent: true,
+            attribution: '© Instituto de Estadística y Cartografía de Andalucía'
+        });
+
+        // Servicio WMS: Base Cartográfica del CDAU
+        const cdauBase = L.tileLayer.wms('https://www.callejerodeandalucia.es/servicios/base/wms?', {
+            layers: 'base_cartografica', 
+            format: 'image/png',
+            transparent: false,
+            attribution: '© CDAU - Junta de Andalucía'
+        });
+
+        // Servicio WMS: Callejero Digital de Andalucía Unificado (Ejes viales y portales)
+        const callejero = L.tileLayer.wms('https://www.callejerodeandalucia.es/servicios/cdau/wms?', {
+            layers: 'ejes,portales', 
+            format: 'image/png',
+            transparent: true,
+            attribution: '© CDAU - Junta de Andalucía'
+        });
+
+        // Carga de las capas por defecto al inicializar
+        deraRelieve.addTo(map);
+        callejero.addTo(map);
+
+        // Configuración del control de capas en la interfaz (esquina superior derecha)
+        const baseMaps = {
+            "DERA - Relieve": deraRelieve,
+            "CDAU - Base Cartográfica": cdauBase
+        };
+
+        const overlayMaps = {
+            "CDAU - Callejero (Vías)": callejero
+        };
+
+        // Añadir el selector de capas al mapa
+        L.control.layers(baseMaps, overlayMaps).addTo(map);
+    </script>
+</body>
+</html>
